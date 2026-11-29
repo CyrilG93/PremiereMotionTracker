@@ -122,6 +122,18 @@ Click the version badge beside **Motion Tracker** to open the product page in yo
 
 When Motion Tracker opens, it checks the latest GitHub release. If a newer `.ccx` installer is available for your platform, a clickable banner downloads that installer. Restart Premiere Pro after installing the update.
 
+## Licence
+
+Copyright © 2026 CyrilPlugin. All rights reserved.
+
+Premiere Motion Tracker is proprietary software. Authorised users may use it
+for personal and commercial projects, including paid client work. Sharing,
+redistributing, reselling or publishing renamed or modified copies of the
+plugin requires prior written permission, subject to mandatory legal rights.
+Your videos and other creative output are not subject to these restrictions.
+See [LICENSE.txt](LICENSE.txt) for the full terms in English and French.
+Third-party components remain under their own licences.
+
 ## Changelog
 
 ### 1.2.0 — 26 November 2026

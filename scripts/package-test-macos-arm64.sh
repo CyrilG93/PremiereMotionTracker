@@ -61,7 +61,8 @@ library_dir="$plugin_dir/mac/arm64/lib"
 mkdir -p "$library_dir"
 
 # Stage only runtime files; sources, build folders and the Hybrid SDK must never ship to a tester.
-for runtime_file in index.html index.js manifest.json styles.css package.json; do
+# // Include the proprietary licence alongside the installable runtime.
+for runtime_file in index.html index.js manifest.json styles.css package.json LICENSE.txt; do
   /usr/bin/ditto "$project_dir/$runtime_file" "$plugin_dir/$runtime_file"
 done
 /usr/bin/ditto "$project_dir/src" "$plugin_dir/src"

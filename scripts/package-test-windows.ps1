@@ -54,8 +54,9 @@ $archiveTemporary = Join-Path $env:TEMP ("pmt-package-" + [guid]::NewGuid().ToSt
 try {
     New-Item -ItemType Directory -Path $pluginDirectory -Force | Out-Null
 
+    # // Include the proprietary licence with the runtime on every new package.
     # Stage only UXP runtime files so source builds, test output, and development dependencies never ship.
-    foreach ($runtimeFile in @('index.html', 'index.js', 'manifest.json', 'styles.css', 'package.json')) {
+    foreach ($runtimeFile in @('index.html', 'index.js', 'manifest.json', 'styles.css', 'package.json', 'LICENSE.txt')) {
         Copy-Item -LiteralPath (Join-Path $projectRoot $runtimeFile) -Destination (Join-Path $pluginDirectory $runtimeFile)
     }
     foreach ($runtimeFolder in @('src', 'assets')) {
@@ -83,7 +84,7 @@ try {
     try {
         # .NET keeps Windows path separators in ZIP entry names, so compare a normalized archive path.
         $entryNames = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
-        foreach ($expectedEntry in @('manifest.json', "win/x64/$addonName", 'win/x64/ffmpeg.exe', 'win/x64/FFMPEG-LICENSE.txt')) {
+        foreach ($expectedEntry in @('manifest.json', 'LICENSE.txt', "win/x64/$addonName", 'win/x64/ffmpeg.exe', 'win/x64/FFMPEG-LICENSE.txt')) {
             if ($entryNames -notcontains $expectedEntry) {
                 throw "The generated package is missing: $expectedEntry"
             }

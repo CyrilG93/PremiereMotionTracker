@@ -1,0 +1,152 @@
+PREMIERE MOTION TRACKER — PROPRIETARY SOFTWARE LICENCE
+Licence terms dated 29 November 2026
+Copyright (c) 2026 CyrilPlugin. All rights reserved.
+Official website and permission requests: https://cyrilplugin.com
+
+ENGLISH
+
+1. Author and scope
+CyrilPlugin is the publishing pseudonym of the individual author of Premiere
+Motion Tracker, based in Switzerland; it does not designate a separate company.
+In these terms, "Licensor" means that author and "Software" means the original
+Premiere Motion Tracker code, interface, documentation and assets in which the
+Licensor holds rights. Third-party materials are excluded as described below.
+The Software is proprietary, not open-source software.
+
+2. Authorised use
+If you have a valid authorisation to use the Software from the Licensor or an
+authorised distributor, you receive a non-exclusive licence to install and use
+it worldwide for your own personal and professional projects, including paid
+client work, within any user or device limits agreed when it was supplied.
+A paid purchase or an express free grant may provide that authorisation. Merely
+finding, downloading or possessing a copy does not provide it.
+You may make reasonable installation and backup copies for that authorised use.
+You may distribute and sell the videos, images and other creative output you
+make using the Software, without royalties to the Licensor. That permission
+does not authorise including the Software itself in those deliverables.
+
+3. Redistribution, resale and copies under another name
+Unless the Licensor gives prior written permission, you must not:
+- share, upload, mirror, redistribute, sell, rent, sublicense or otherwise supply
+  the Software or copies of its proprietary code to other people, whether free
+  of charge, for payment, as part of a bundle, or through a subscription;
+- publish or distribute modified or repackaged versions, including versions
+  bearing a different product name, author name, identifier or branding;
+- reuse the proprietary code or assets in a product offered to others;
+- remove or falsify copyright, authorship, licence or origin notices, or claim
+  that you created the Software;
+- bypass licence restrictions or reverse engineer, decompile or disassemble
+  proprietary components, except as permitted by section 5.
+Renaming files or folders, extracting an installer, or changing the packaging
+does not grant redistribution rights. All rights not expressly granted are
+reserved. These restrictions concern the Software, not your creative output.
+
+4. Public repository and existing permissions
+Public access to the source does not grant an open-source licence, permission
+to redistribute the Software or permission to use it commercially. Viewing and
+forking within GitHub remain permitted to the extent required by GitHub's
+applicable terms. Those platform permissions do not grant a general right to
+publish or sell copies elsewhere. Nothing here withdraws rights validly granted
+under earlier terms or a separate agreement; making these terms available does
+not by itself retrospectively amend an existing agreement.
+
+5. Mandatory rights and third-party materials
+Every restriction above is subject to rights that applicable law does not allow
+the Licensor to exclude, including any applicable rights concerning software
+transfer, backup, interoperability or reverse engineering. This licence does
+not restrict ideas, methods or materials that the Licensor does not own.
+Third-party components, including FFmpeg, OpenCV and their dependencies, remain
+subject to their respective licences and copyright notices. This licence does
+not relicense them or reduce rights those licences grant, including rights to
+modify, replace or reverse engineer components for debugging modifications
+where a third-party licence requires those rights. In a conflict concerning a
+third-party component, that component's licence controls. See the accompanying
+third-party notices, including FFMPEG-LICENSE.txt where FFmpeg is supplied.
+
+6. Applicable law and contact
+These terms are governed by Swiss law to the extent a choice of law is permitted.
+Mandatory protections and any jurisdiction rights under applicable law,
+including consumer law, remain unaffected. No exclusive court is imposed here.
+For redistribution, resale, team arrangements or another permission, contact
+the Licensor through https://cyrilplugin.com before proceeding.
+
+FRANÇAIS
+
+1. Auteur et portée
+CyrilPlugin est le pseudonyme de publication de l'auteur personne physique de
+Premiere Motion Tracker, établi en Suisse ; ce nom ne désigne pas une société
+distincte. Dans ces conditions, le « Concédant » désigne cet auteur et le
+« Logiciel » désigne le code, l'interface, la documentation et les éléments
+graphiques originaux de Premiere Motion Tracker sur lesquels il détient des
+droits. Les éléments tiers sont exclus comme indiqué ci-dessous. Le Logiciel
+est propriétaire et n'est pas distribué sous licence open source.
+
+2. Utilisation autorisée
+Si vous disposez d'une autorisation valable d'utiliser le Logiciel accordée par
+le Concédant ou un distributeur autorisé, vous bénéficiez d'une licence non
+exclusive pour l'installer et l'utiliser dans le monde entier pour vos projets
+personnels et professionnels, y compris les prestations payantes pour vos
+clients, dans les limites d'utilisateurs ou d'appareils convenues lors de sa
+fourniture. Un achat ou une autorisation gratuite expresse peut accorder ce
+droit. Le simple fait de trouver, télécharger ou posséder une copie ne suffit
+pas. Vous pouvez réaliser les copies d'installation et de sauvegarde
+raisonnablement nécessaires à cet usage autorisé.
+Vous pouvez distribuer et vendre les vidéos, images et autres créations
+réalisées avec le Logiciel, sans redevance au Concédant. Cette autorisation
+ne permet pas de joindre le Logiciel lui-même à ces livrables.
+
+3. Redistribution, revente et copies sous un autre nom
+Sans accord écrit préalable du Concédant, il est interdit de :
+- partager, mettre en ligne, proposer en miroir, redistribuer, vendre, louer,
+  sous-licencier ou fournir à autrui le Logiciel ou des copies de son code
+  propriétaire, gratuitement ou contre paiement, seul, dans un ensemble de
+  produits ou dans un abonnement ;
+- publier ou distribuer des versions modifiées ou reconditionnées, notamment
+  sous un autre nom de produit, nom d'auteur, identifiant ou habillage ;
+- réutiliser le code ou les éléments propriétaires dans un produit proposé à
+  des tiers ;
+- supprimer ou falsifier les mentions de droits d'auteur, de paternité, de
+  licence ou d'origine, ou se présenter comme le créateur du Logiciel ;
+- contourner les restrictions de licence ou procéder à l'ingénierie inverse,
+  à la décompilation ou au désassemblage des composants propriétaires,
+  sous réserve de l'article 5.
+Renommer des fichiers ou dossiers, extraire un installateur ou changer
+l'emballage n'accorde aucun droit de redistribution. Tous les droits non
+expressément accordés sont réservés. Ces restrictions portent sur le Logiciel,
+pas sur vos propres créations.
+
+4. Dépôt public et autorisations existantes
+L'accès public au code source n'accorde ni licence open source, ni droit de
+redistribuer le Logiciel, ni droit de l'utiliser commercialement. La consultation
+et les forks au sein de GitHub restent permis dans la mesure prévue par ses
+conditions applicables. Ces permissions ne constituent pas un droit général
+de publier ou vendre des copies ailleurs. Ce texte ne retire aucun droit
+valablement accordé par des conditions antérieures ou un accord distinct ; sa
+publication ne modifie pas à elle seule rétroactivement un contrat existant.
+
+5. Droits impératifs et éléments tiers
+Chaque restriction ci-dessus est soumise aux droits que la loi applicable ne
+permet pas d'exclure, notamment les éventuels droits relatifs au transfert du
+logiciel, aux sauvegardes, à l'interopérabilité ou à l'ingénierie inverse. Cette
+licence ne limite pas les idées, méthodes ou éléments qui n'appartiennent pas
+au Concédant.
+Les composants tiers, dont FFmpeg, OpenCV et leurs dépendances, restent soumis
+à leurs licences et mentions respectives. Cette licence ne change pas leur
+licence et ne réduit aucun droit qu'elles accordent, notamment de modification,
+de remplacement ou d'ingénierie inverse pour déboguer des modifications lorsque
+la licence tierce l'exige. En cas de conflit concernant un composant tiers, sa
+propre licence prévaut. Consulter les mentions tierces fournies, dont
+FFMPEG-LICENSE.txt lorsque FFmpeg est inclus.
+
+6. Droit applicable et contact
+Ces conditions relèvent du droit suisse dans la mesure où un choix de droit
+est permis. Les protections impératives et les droits relatifs aux tribunaux
+compétents, notamment en matière de consommation, restent applicables. Aucun
+tribunal exclusivement compétent n'est imposé par ce texte.
+Pour une redistribution, une revente, un usage en équipe ou une autre
+autorisation, contacter le Concédant via https://cyrilplugin.com au préalable.
+
+Les deux versions expriment les mêmes conditions. En cas de divergence
+linguistique, la version anglaise fait foi, dans les limites de la loi applicable.
+Both versions express the same terms. In case of a linguistic discrepancy, the
+English version prevails to the extent permitted by applicable law.

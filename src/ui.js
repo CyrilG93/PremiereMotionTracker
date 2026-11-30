@@ -1,6 +1,9 @@
 (function (root) {
   "use strict";
 
+  // Keep experimental mask tracking unavailable until testing resumes.
+  const MASK_TRACKING_ENABLED = false;
+
   const state = {
     language: "en",
     source: null,
@@ -805,7 +808,7 @@
       '    <div class="pmt-slot">',
       '      <div class="pmt-slot-copy"><div class="pmt-label">' + escapeHtml(t("sourceClip")) + '</div><div class="pmt-value">' + escapeHtml(clipLabel(state.source, t("noClip"))) + '</div></div>',
       '    </div>',
-      '    <div class="pmt-actions pmt-source-actions">' + buttonMarkup("pmt-capture-source", state.operation === "preparation" ? (state.cancelRequested ? t("stoppingPreparation") : t("stopPreparation")) : t("capturePrepare"), [], state.busy && state.operation !== "preparation" || state.cancelRequested) + buttonMarkup("pmt-mask-quick-start", t("maskQuickStart"), ["pmt-button-primary"], state.busy) + '</div>',
+      '    <div class="pmt-actions pmt-source-actions">' + buttonMarkup("pmt-capture-source", state.operation === "preparation" ? (state.cancelRequested ? t("stoppingPreparation") : t("stopPreparation")) : t("capturePrepare"), [], state.busy && state.operation !== "preparation" || state.cancelRequested) + (MASK_TRACKING_ENABLED ? buttonMarkup("pmt-mask-quick-start", t("maskQuickStart"), ["pmt-button-primary"], state.busy) : "") + '</div>',
       isMaskMode() && state.operation === "analysis" ? '    <div class="pmt-actions">' + buttonMarkup("pmt-mask-cancel", t("cancelAnalysis"), [], state.cancelRequested) + '</div>' : '',
       state.source && !isMaskMode() ? '    <div class="pmt-label">' + escapeHtml(t("video")) + ': ' + escapeHtml(mediaLabel(state.media)) + '</div>' : '',
       !isMaskMode() && getFrameRateWarning() ? '    <div class="pmt-rate-warning">' + escapeHtml(getFrameRateWarning()) + '</div>' : '',
@@ -1284,7 +1287,7 @@
 
   // Capture only the selected clip and sequence range; masked-frame tracking does not decode a source preview.
   async function trackSelectedMask(rootNode) {
-    if (state.busy) return;
+    if (!MASK_TRACKING_ENABLED || state.busy) return;
     state.trackingMode = "mask";
     state.busy = true;
     state.operation = "preparation";
@@ -1858,6 +1861,7 @@
 
   // Export the masked sequence at its own frame rate and analyse it without changing timeline tracks.
   async function analyzeMaskTracking(rootNode) {
+    if (!MASK_TRACKING_ENABLED) return;
     state.busy = true;
     state.operation = "analysis";
     state.tracking = null;

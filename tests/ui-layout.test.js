@@ -235,13 +235,15 @@ test("source preparation can be stopped through its transformed capture button",
   assert.match(uiSource, /never replace it with an unrelated Premiere still image/);
 });
 
-test("the header exposes the active language, product page badge, and enabled apply emphasis", () => {
+test("the header exposes the active language, product link, version message, and enabled apply emphasis", () => {
   assert.match(uiSource, /language: "en"/);
   assert.match(uiSource, /languageButton: "EN"/);
   assert.match(uiSource, /languageButton: "FR"/);
   assert.match(uiSource, /pmt-toggle-language/);
   assert.match(uiSource, /pmt-open-product-page/);
-  assert.match(uiSource, /https:\/\/www\.cyrilplugin\.com\/motion-tracker/);
+  assert.match(uiSource, /By cyrilplugin\.com/);
+  assert.match(uiSource, /pmt-show-release/);
+  assert.match(uiSource, /https:\/\/www\.cyrilplugin\.com\/extensions\/motion-tracker/);
   assert.match(uiSource, /shell\.openExternal/);
   assert.match(uiSource, /canApplyTracking \? \["pmt-button-full", "pmt-button-primary"\]/);
   assert.equal(manifest.requiredPermissions.launchProcess.schemes[0], "https");

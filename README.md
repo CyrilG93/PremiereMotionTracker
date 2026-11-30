@@ -113,7 +113,7 @@ Windows installers include the FFmpeg decoder and its LGPL licence automatically
 - The panel warns when the source and sequence frame rates are not integer multiples (for example, 25 fps and 30 fps). This can cause stuttering in the applied tracking; pairs such as 25/50 or 30/60 are supported without a warning.
 
 The header language button shows the active language: **EN** for English and **FR** for French. Click it to switch.
-Click the version badge beside **Motion Tracker** to open the product page in your default browser.
+Click **By cyrilplugin.com** beside the title to open the product page. Click the version button to view the current version message again.
 
 ## Updates
 

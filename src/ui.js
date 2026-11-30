@@ -52,7 +52,7 @@
   let updateCheckStarted = false;
   let updateState = { available: false, checking: false, latestVersion: "", downloadUrl: "", platformLabel: "", error: "" };
   // Keep the product URL in one place so the header badge always opens the public Motion Tracker page.
-  const productPageUrl = "https://www.cyrilplugin.com/motion-tracker";
+  const productPageUrl = "https://www.cyrilplugin.com/extensions/motion-tracker";
   // Keep the release lookup alongside the product page so update downloads stay on the official repository.
   const githubRepo = "CyrilG93/PremiereMotionTracker";
 
@@ -61,6 +61,7 @@
     en: {
       releaseTitle: "What’s new",
       releaseClose: "Close",
+      releaseEmpty: "No message is available for this version.",
       noClip: "No source clip",
       noMedia: "Video metadata not read",
       sourceClip: "Clip to analyze",
@@ -154,6 +155,7 @@
     fr: {
       releaseTitle: "Nouveautés",
       releaseClose: "Fermer",
+      releaseEmpty: "Aucun message disponible pour cette version.",
       noClip: "Aucun clip source",
       noMedia: "Métadonnées vidéo non lues",
       sourceClip: "Clip à analyser",
@@ -778,6 +780,19 @@
     }
   }
 
+  // Reopen the current announcement from the version button without changing its saved dismissal.
+  function openReleaseMessage(rootNode) {
+    releaseMessageVisible = true;
+    render(rootNode);
+  }
+
+  // Avoid showing outdated notes when a release has no matching message.
+  function releaseMessageText() {
+    const message = root.PMT_RELEASE_MESSAGE;
+    if (!message || message.version !== root.PMT_VERSION) return t("releaseEmpty");
+    return message[state.language] || message.en || message.fr || t("releaseEmpty");
+  }
+
   // Remember dismissal across Premiere sessions; a storage failure still allows closing the dialog.
   function closeReleaseMessage(rootNode) {
     releaseMessageVisible = false;
@@ -826,8 +841,8 @@
     rootNode.innerHTML = [
       '<div class="pmt-shell">',
       '  <div class="pmt-header">',
-      '    <div class="pmt-title-line"><h1 class="pmt-title">Motion Tracker</h1>' + buttonMarkup("pmt-open-product-page", "v" + root.PMT_VERSION, ["pmt-version"], false) + '</div>',
-      '    <div class="pmt-header-tools">' + buttonMarkup("pmt-toggle-language", t("languageButton"), ["pmt-button-compact"], false) + '</div>',
+      '    <div class="pmt-title-line"><h1 class="pmt-title">Motion Tracker</h1>' + buttonMarkup("pmt-open-product-page", "By cyrilplugin.com", ["pmt-byline"], false) + '</div>',
+      '    <div class="pmt-header-tools">' + buttonMarkup("pmt-show-release", "v" + root.PMT_VERSION, ["pmt-version", "pmt-button-compact"], false) + buttonMarkup("pmt-toggle-language", t("languageButton"), ["pmt-button-compact"], false) + '</div>',
       '  </div>',
       updateState.available ? '  ' + buttonMarkup("pmt-download-update", t("updateAvailable", { version: updateState.latestVersion, platform: updateState.platformLabel }), ["pmt-update-banner", "pmt-button-full"], false) : '',
       '  <div class="pmt-banner" data-tone="' + banner.tone + '">' + escapeHtml(banner.text) + '</div>',
@@ -880,7 +895,7 @@
       '    <div class="pmt-log" id="pmt-log" role="log" tabindex="0">' + escapeHtml(state.log.join("\n")) + '</div>',
       '  </div>',
       '</div>',
-      releaseMessageVisible ? '<div class="pmt-release-overlay"><div class="pmt-release-dialog" role="dialog" aria-modal="true" aria-labelledby="pmt-release-title"><h2 id="pmt-release-title">' + escapeHtml(t("releaseTitle")) + ' · ' + escapeHtml(root.PMT_VERSION) + '</h2><div class="pmt-release-message">' + escapeHtml(root.PMT_RELEASE_MESSAGE[state.language] || root.PMT_RELEASE_MESSAGE.en || root.PMT_RELEASE_MESSAGE.fr) + '</div>' + buttonMarkup("pmt-close-release", t("releaseClose"), ["pmt-button-primary"], false) + '</div></div>' : ''
+      releaseMessageVisible ? '<div class="pmt-release-overlay"><div class="pmt-release-dialog" role="dialog" aria-modal="true" aria-labelledby="pmt-release-title"><h2 id="pmt-release-title">' + escapeHtml(t("releaseTitle")) + ' · ' + escapeHtml(root.PMT_VERSION) + '</h2><div class="pmt-release-message">' + escapeHtml(releaseMessageText()) + '</div>' + buttonMarkup("pmt-close-release", t("releaseClose"), ["pmt-button-primary"], false) + '</div></div>' : ''
     ].join("");
     if (releaseMessageVisible) {
       bindButton(rootNode, "pmt-close-release", () => closeReleaseMessage(rootNode));
@@ -2134,6 +2149,7 @@
   // Connect the freshly rendered controls to their Premiere diagnostics.
   function bindEvents(rootNode) {
     bindButton(rootNode, "pmt-open-product-page", () => openProductPage(rootNode));
+    bindButton(rootNode, "pmt-show-release", () => openReleaseMessage(rootNode));
     bindButton(rootNode, "pmt-download-update", () => downloadUpdate(rootNode));
     bindButton(rootNode, "pmt-toggle-language", () => {
       state.language = state.language === "en" ? "fr" : "en";

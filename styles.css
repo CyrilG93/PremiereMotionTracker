@@ -69,7 +69,7 @@ input {
   font-weight: 600;
 }
 
-/* Keep the title and its product-page version badge on the same side of the header. */
+/* Keep the product link beside the title and allow compact panels to fit it. */
 .pmt-title-line {
   display: flex;
   align-items: center;
@@ -77,16 +77,32 @@ input {
   min-width: 0;
 }
 
-.pmt-version {
+.pmt-button.pmt-byline {
+  min-height: 0;
+  padding: 0;
+  border: 0;
   color: var(--pmt-muted);
+  background: transparent;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pmt-button.pmt-byline:hover,
+.pmt-button.pmt-byline:focus {
+  color: var(--pmt-accent-hover);
+  text-decoration: underline;
+}
+
+.pmt-version {
   font-size: 11px;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
 /* Keep the compact language switch on the opposite side without relying on native UXP header controls. */
 .pmt-header-tools {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 8px;
 }
 
@@ -590,4 +606,20 @@ input {
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: break-word;
+}
+
+/* Keep the title, credit, version and language on one line in narrow docked panels. */
+@media (max-width: 360px) {
+  .pmt-header, .pmt-title-line, .pmt-header-tools {
+    gap: 4px;
+  }
+
+  .pmt-title {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .pmt-button.pmt-byline {
+    font-size: 9px;
+  }
 }

@@ -16,7 +16,7 @@ function createPanel(storage) {
   };
   const node = { innerHTML: "", querySelector: () => null, querySelectorAll: () => [] };
   const source = fs.readFileSync(path.join(__dirname, "..", "src", "ui.js"), "utf8")
-    .replace("root.PMT_UI = { mount };", "root.PMT_UI = { shouldShowReleaseMessage, closeReleaseMessage, render, show: () => { releaseMessageVisible = true; } };");
+    .replace("root.PMT_UI = { mount };", "root.PMT_UI = { shouldShowReleaseMessage, closeReleaseMessage, render, bindEvents, show: () => { releaseMessageVisible = true; } };");
   vm.runInNewContext(source, { window, setTimeout, clearTimeout, console });
   return { window, node };
 }
@@ -49,4 +49,21 @@ test("release message can be closed when storage is unavailable", () => {
   window.PMT_UI.show();
   window.PMT_UI.closeReleaseMessage(node);
   assert.doesNotMatch(node.innerHTML, /pmt-release-dialog/);
+});
+
+// Reopen the announcement using the actual header button handler after dismissal.
+test("version button reopens the dismissed message", () => {
+  const values = { "pmt-dismissed-release": "1.2.6" };
+  const storage = { getItem: (key) => values[key] || null, setItem: (key, value) => { values[key] = value; } };
+  const { window, node } = createPanel(storage);
+  const handlers = {};
+  const versionButton = { getAttribute: () => null, addEventListener: (event, callback) => { handlers[event] = callback; } };
+  node.querySelector = (selector) => selector === "#pmt-show-release" ? versionButton : null;
+  window.PMT_UI.render(node);
+  assert.doesNotMatch(node.innerHTML, /pmt-release-dialog/);
+  handlers.click();
+  assert.match(node.innerHTML, /pmt-release-dialog/);
+  assert.match(node.innerHTML, /Hello &lt;editor&gt;/);
+  window.PMT_UI.closeReleaseMessage(node);
+  assert.equal(window.PMT_UI.shouldShowReleaseMessage(), false);
 });

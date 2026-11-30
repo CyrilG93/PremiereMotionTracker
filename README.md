@@ -133,6 +133,11 @@ Third-party components remain under their own licences.
 
 ## Changelog
 
+### 1.3.0 — 30 November 2026
+
+- Updated the interface.
+- Added an information panel for version news and messages.
+
 ### 1.2.0 — 26 November 2026
 
 - Added two-point tracking with optional rotation and scale.

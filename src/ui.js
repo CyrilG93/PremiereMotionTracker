@@ -45,6 +45,8 @@
     operation: "",
     log: ["Prototype ready. Capture the source clip first."]
   };
+  // Track the announcement in memory so rerenders do not reopen a dismissed dialog.
+  let releaseMessageVisible = false;
   let previewPlaybackTimer = null;
   let previewScrubTimer = null;
   let updateCheckStarted = false;
@@ -57,6 +59,8 @@
   // Keep the visible panel wording separate from technical diagnostics and default to English.
   const translations = {
     en: {
+      releaseTitle: "What’s new",
+      releaseClose: "Close",
       noClip: "No source clip",
       noMedia: "Video metadata not read",
       sourceClip: "Clip to analyze",
@@ -148,6 +152,8 @@
       languageButton: "EN"
     },
     fr: {
+      releaseTitle: "Nouveautés",
+      releaseClose: "Fermer",
       noClip: "Aucun clip source",
       noMedia: "Métadonnées vidéo non lues",
       sourceClip: "Clip à analyser",
@@ -761,6 +767,28 @@
     return { active: false, percent: 0, indeterminate: false };
   }
 
+  // Show only the message explicitly written for this installed version.
+  function shouldShowReleaseMessage() {
+    const message = root.PMT_RELEASE_MESSAGE;
+    if (!message || message.version !== root.PMT_VERSION || !(message.en || message.fr)) return false;
+    try {
+      return root.localStorage.getItem("pmt-dismissed-release") !== message.version;
+    } catch (error) {
+      return true;
+    }
+  }
+
+  // Remember dismissal across Premiere sessions; a storage failure still allows closing the dialog.
+  function closeReleaseMessage(rootNode) {
+    releaseMessageVisible = false;
+    try {
+      root.localStorage.setItem("pmt-dismissed-release", root.PMT_VERSION);
+    } catch (error) {
+      addLog("Could not save release message dismissal.");
+    }
+    render(rootNode);
+  }
+
   // Render the complete prototype panel after each state change.
   function render(rootNode) {
     const banner = getBanner();
@@ -851,8 +879,15 @@
       '    <div class="pmt-label">' + escapeHtml(t("nativeEngine")) + ': ' + escapeHtml(nativeLabel) + '</div>',
       '    <div class="pmt-log" id="pmt-log" role="log" tabindex="0">' + escapeHtml(state.log.join("\n")) + '</div>',
       '  </div>',
-      '</div>'
+      '</div>',
+      releaseMessageVisible ? '<div class="pmt-release-overlay"><div class="pmt-release-dialog" role="dialog" aria-modal="true" aria-labelledby="pmt-release-title"><h2 id="pmt-release-title">' + escapeHtml(t("releaseTitle")) + ' · ' + escapeHtml(root.PMT_VERSION) + '</h2><div class="pmt-release-message">' + escapeHtml(root.PMT_RELEASE_MESSAGE[state.language] || root.PMT_RELEASE_MESSAGE.en || root.PMT_RELEASE_MESSAGE.fr) + '</div>' + buttonMarkup("pmt-close-release", t("releaseClose"), ["pmt-button-primary"], false) + '</div></div>' : ''
     ].join("");
+    if (releaseMessageVisible) {
+      bindButton(rootNode, "pmt-close-release", () => closeReleaseMessage(rootNode));
+      const closeButton = rootNode.querySelector("#pmt-close-release");
+      if (closeButton && typeof closeButton.focus === "function") closeButton.focus();
+      return;
+    }
     bindEvents(rootNode);
     bindVideoPreview(rootNode);
     const logArea = rootNode.querySelector("#pmt-log");
@@ -2252,6 +2287,7 @@
   // Mount the panel once and let later actions update the same root node.
   function mount(rootNode) {
     const nativeInitialization = root.PMT_NATIVE.initialize();
+    releaseMessageVisible = shouldShowReleaseMessage();
     render(rootNode);
     startUpdateCheck(rootNode);
     nativeInitialization.then((nativeStatus) => {

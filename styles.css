@@ -553,3 +553,41 @@ input {
   white-space: pre-wrap;
   user-select: text;
 }
+
+/* Cover the panel with a scrollable announcement until the user dismisses it. */
+.pmt-release-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.pmt-release-dialog {
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--pmt-border);
+  border-radius: 6px;
+  background: var(--pmt-panel);
+}
+
+.pmt-release-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.pmt-release-message {
+  margin-bottom: 16px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}

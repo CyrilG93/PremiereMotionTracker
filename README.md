@@ -32,6 +32,8 @@ To remove the plugin, open Creative Cloud Desktop, go to **Plugins > Manage Plug
 
 For Point and Surface tracking, the source and destination clips must be in the same sequence. Adjustment layers can also be used as destinations; create them at the sequence dimensions.
 
+After an update, the panel can display a message about the new version. Close it to continue; it will not appear again for that version.
+
 ## Track a Point
 
 1. Select the source clip, add in/out and click **Prepare tracking**.

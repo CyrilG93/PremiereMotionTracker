@@ -2,11 +2,11 @@
   "use strict";
 
   // Expose one version constant so the panel can display its installed build.
-  root.PMT_VERSION = "1.2.8";
+  root.PMT_VERSION = "1.2.9";
   // Set the version and message for each release; leave the message empty to skip the announcement.
   root.PMT_RELEASE_MESSAGE = {
-    version: "1.2.8",
-    en: "Welcome to Motion Tracker 1.2.8!\n\nRelease notes and important messages will appear here after an update.",
-    fr: "Bienvenue dans Motion Tracker 1.2.8 !\n\nLes nouveautés et messages importants apparaîtront ici après une mise à jour."
+    version: "1.2.9",
+    en: "Hello!\n\nIf you downloaded this plugin from an Indian Instagram account, please be aware that this person stole the plugin, claimed to be its creator, and distributed it outside its original channels. This plugin is available only from www.cyrilplugin.com and Gumroad. Please do not distribute it elsewhere. Thank you for using it!\n\nWhat's new in version 1.2.0:\n• Track two points with optional rotation and scale.\n• Apply tracking to adjustment layers and clips with existing Motion settings.\n• Improved reverse tracking and clearer tracking mode controls.",
+    fr: "Bonjour !\n\nSi vous avez téléchargé ce plugin depuis le compte Instagram d’une personne indienne, sachez que celle-ci a volé ce plugin, s’est fait passer pour son créateur et l’a distribué en dehors de ses canaux d’origine. Ce plugin est disponible uniquement sur www.cyrilplugin.com et Gumroad. Merci de ne pas le distribuer ailleurs. Et merci de l’utiliser !\n\nNouveautés de la version 1.2.0 :\n• Suivi de deux points avec rotation et échelle en option.\n• Application du suivi aux calques d’effets et aux clips ayant déjà des réglages de trajectoire.\n• Amélioration du suivi inversé et commandes des modes de suivi plus claires."
   };
 }(window));

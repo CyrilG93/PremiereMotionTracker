@@ -1,6 +1,6 @@
 {
   "name": "premiere-motion-tracker",
-  "version": "1.2.9",
+  "version": "1.3.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.txt",
   "description": "Adobe Premiere Pro UXP motion tracking plugin",

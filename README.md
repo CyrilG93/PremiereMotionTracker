@@ -14,6 +14,8 @@ Use **2 points** to transfer position with optional rotation and scale. Use Reve
 
 Intel Macs are not supported.
 
+You can keep Premiere in your preferred language, including Spanish. If the tracker cannot identify a control, include the full error message and your Premiere language and version in your report. Undo the newly added effect before retrying.
+
 ## Install
 
 1. Download the `.ccx` installer from Gumroad.

@@ -71,9 +71,34 @@
     return new Promise((resolve) => setTimeout(resolve, 50));
   }
 
-  // Normalize host labels for reliable English/French parameter matching.
+  // Fold Latin accents and spacing without discarding Japanese, Korean or other scripts.
   function normalizeLabel(value) {
-    return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return String(value || "").toLowerCase().normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(/[\s.'’_():-]/g, "");
+  }
+
+  // Exact aliases keep Scale Width, Uniform Scale and Anchor Point out of Position/Scale.
+  const controlNames = new Map();
+  const localizedControls = {
+    motion: "Motion|Mouvement|Trajectoire|Movimiento|Movimento|Bewegung|Движение|Ruch|モーション|运动|運動|動態|모션",
+    anchor: "Anchor Point|Point d’ancrage|Punto de anclaje|Punto di ancoraggio|Ponto de ancoragem|Ankerpunkt|Опорная точка|Точка привязки|Punkt kontrolny|アンカーポイント|锚点|錨點|기준점|고정점",
+    position: "Position|Posición|Posizione|Posição|Положение|Позиция|Pozycja|位置|위치",
+    scale: "Scale|Échelle|Escala|Scala|Ridimensiona|Skalierung|Skalieren|Масштаб|Skala|スケール|缩放|縮放|比例|비율 조정|크기 조절",
+    height: "Scale Height|Échelle hauteur|Hauteur d’échelle|Hauteur de l’échelle|Altura de escala|Escala de altura|Altezza scala|Scala altezza|Skalierung Höhe|Höhe skalieren|Масштаб по высоте|スケールの高さ|スケール高さ|缩放高度|縮放高度|높이 비율 조정",
+    width: "Scale Width|Échelle largeur|Largeur d’échelle|Largeur de l’échelle|Anchura de escala|Ancho de escala|Largura de escala|Skalierung Breite|スケールの幅|缩放宽度",
+    skew: "Skew|Sesgar|Inclinaison|Neigung",
+    axis: "Skew Axis|Sesgar el eje|Axe d’inclinaison",
+    rotation: "Rotation|Rotate|Rotación|Rotazione|Rotação|Drehung|Поворот|Вращение|Obrót|回転|旋转|旋轉|회전"
+  };
+  for (const role of Object.keys(localizedControls)) {
+    for (const name of localizedControls[role].split("|")) controlNames.set(normalizeLabel(name), role);
+  }
+
+  // Match the intrinsic component, never effects such as Motion Blur or Vector Motion.
+  async function isIntrinsicMotion(component) {
+    const id = normalizeLabel(await readMethod(component, "getMatchName", ""));
+    if (["aeadbemotion", "adbemotion", "premieremotion", "motion"].includes(id)) return true;
+    return controlNames.get(normalizeLabel(await readMethod(component, "getDisplayName", ""))) === "motion";
   }
 
   // Read the point stored inside a Premiere Keyframe or PointF-shaped value.
@@ -215,26 +240,13 @@
     const componentCount = chain && typeof chain.getComponentCount === "function" ? chain.getComponentCount() : 0;
     for (let componentIndex = 0; componentIndex < componentCount; componentIndex += 1) {
       const component = chain.getComponentAtIndex(componentIndex);
-      const matchName = component && typeof component.getMatchName === "function" ? await component.getMatchName() : "";
-      const displayName = component && typeof component.getDisplayName === "function" ? await component.getDisplayName() : "";
-      const componentLabel = normalizeLabel(matchName) + " " + normalizeLabel(displayName);
-      if (!componentLabel.includes("motion") && !componentLabel.includes("mouvement")) {
-        continue;
-      }
+      if (!await isIntrinsicMotion(component)) continue;
       const paramCount = component && typeof component.getParamCount === "function" ? component.getParamCount() : 0;
       for (let paramIndex = 0; paramIndex < paramCount; paramIndex += 1) {
         const param = component.getParam(paramIndex);
-        const paramName = normalizeLabel(param && param.displayName);
-        if (!paramName.includes("scale") && !paramName.includes("chelle")) {
-          continue;
-        }
-        let value = null;
-        if (param && typeof param.getValueAtTime === "function") {
-          value = await param.getValueAtTime(time);
-        }
-        if (value === null && param && typeof param.getStartValue === "function") {
-          value = await param.getStartValue();
-        }
+        const role = controlNames.get(normalizeLabel(param && param.displayName));
+        if (role !== "scale" && role !== "height") continue;
+        const value = await readMotionParamValue(param, time);
         const scale = readScaleValue(value);
         if (scale && scale.x > 0 && scale.y > 0) {
           return scale;
@@ -302,33 +314,29 @@
     const componentCount = chain && typeof chain.getComponentCount === "function" ? chain.getComponentCount() : 0;
     for (let componentIndex = 0; componentIndex < componentCount; componentIndex += 1) {
       const component = chain.getComponentAtIndex(componentIndex);
-      const matchName = component && typeof component.getMatchName === "function" ? await component.getMatchName() : "";
-      const displayName = component && typeof component.getDisplayName === "function" ? await component.getDisplayName() : "";
-      const componentLabel = normalizeLabel(matchName) + " " + normalizeLabel(displayName);
-      if (!componentLabel.includes("motion") && !componentLabel.includes("mouvement")) {
-        continue;
-      }
+      if (!await isIntrinsicMotion(component)) continue;
       const paramCount = component && typeof component.getParamCount === "function" ? component.getParamCount() : 0;
       for (let paramIndex = 0; paramIndex < paramCount; paramIndex += 1) {
         const param = component.getParam(paramIndex);
-        const paramName = normalizeLabel(param && param.displayName);
+        const role = controlNames.get(normalizeLabel(param && param.displayName));
+        if (!["position", "anchor", "rotation", "height", "scale"].includes(role)) continue;
         const value = await readMotionParamValue(param, time);
-        if (paramName.includes("position")) {
+        if (role === "position") {
           const point = readPointValue(value);
           if (point) {
             geometry.position = getHostPointPixels(point, sequenceFrame);
           }
-        } else if (paramName.includes("anchorpoint") || paramName.includes("pointdancrage")) {
+        } else if (role === "anchor") {
           const point = readPointValue(value);
           if (point) {
             geometry.anchor = getHostPointPixels(point, targetFrame);
           }
-        } else if (paramName === "scale" || paramName === "chelle") {
+        } else if (role === "scale" || role === "height") {
           const scale = readScaleValue(value);
           if (scale && scale.x > 0 && scale.y > 0) {
             geometry.scale = scale;
           }
-        } else if (paramName.includes("rotation")) {
+        } else if (role === "rotation") {
           const rotation = readScalarValue(value);
           if (rotation !== null) geometry.rotation = rotation;
         }
@@ -458,40 +466,60 @@
     }
   }
 
-  // Find Transform's Position parameter and return useful diagnostics if Premiere localizes other labels.
-  function findPositionParam(component) {
-    const names = [];
+  // Keep the original labels for error reports, including unnamed host parameters.
+  function listControls(component) {
     const count = component && typeof component.getParamCount === "function" ? component.getParamCount() : 0;
-    for (let index = 0; index < count; index += 1) {
+    return Array.from({ length: count }, (_, index) => {
       const param = component.getParam(index);
-      const name = String(param && param.displayName ? param.displayName : "");
-      names.push(name || ("Param " + index));
-      if (normalizeLabel(name).includes("position")) {
-        return { param, names };
-      }
-    }
-    return { param: null, names };
+      const name = String(param && param.displayName || "");
+      const label = normalizeLabel(name);
+      return { param, label, role: controlNames.get(label), name: name || ("Param " + index) };
+    });
   }
 
-  // Locate the three Transform controls needed for shape-preserving surface motion.
-  function findSurfaceMotionParams(component) {
-    const matches = { position: null, scale: null, rotation: null };
-    const names = [];
-    const count = component && typeof component.getParamCount === "function" ? component.getParamCount() : 0;
-    for (let index = 0; index < count; index += 1) {
-      const param = component.getParam(index);
-      const name = String(param && param.displayName ? param.displayName : "");
-      const normalized = normalizeLabel(name);
-      names.push(name || ("Param " + index));
-      if (!matches.position && normalized.includes("position")) {
-        matches.position = param;
-      } else if (!matches.rotation && (normalized.includes("rotation") || normalized.includes("rotate"))) {
-        matches.rotation = param;
-      } else if (!matches.scale && ["scale", "chelle", "scaleheight", "chellehauteur", "hauteurdchelle"].includes(normalized)) {
-        matches.scale = param;
+  // Only infer indices on a newly inserted Geometry2 with the known 12-control signature.
+  // A translated label that contradicts the layout takes precedence over any index guess.
+  async function hasStandardTransformLayout(component, controls) {
+    if (controls.length !== 12 || await readMethod(component, "getMatchName", "") !== "AE.ADBE Geometry2") return false;
+    const expected = { anchor: 0, position: 1, scale: 3, height: 3, width: 4, skew: 5, axis: 6, rotation: 7 };
+    if (controls.some(({ role }, i) => role && expected[role] !== i)) return false;
+    try {
+      for (const i of [0, 1]) {
+        const point = readPointValue(await controls[i].param.getStartValue());
+        if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;
       }
+      // The two switches distinguish this layout from lists of numeric sliders.
+      for (const i of [2, 3, 4, 5, 6, 7, 8, 9]) {
+        const value = await controls[i].param.getStartValue();
+        const scalar = value && typeof value === "object" ? value.value : value;
+        if (i === 2 || i === 9) {
+          if (typeof scalar !== "boolean") return false;
+          continue;
+        }
+        if (scalar !== ([3, 4, 8].includes(i) ? 100 : 0)) return false;
+      }
+      return true;
+    } catch (error) {
+      return false;
     }
-    return { params: matches, names };
+  }
+
+  // Both point and surface tracking use the same resolver, even with reordered controls.
+  async function findSurfaceMotionParams(component, options) {
+    const controls = listControls(component);
+    const params = { position: null, scale: null, rotation: null };
+    const required = ["position"];
+    if (!options || options.scale !== false) required.push("scale");
+    if (!options || options.rotation !== false) required.push("rotation");
+    for (const key of required) {
+      const matches = controls.filter(({ role }) => role === key || (key === "scale" && role === "height"));
+      if (matches.length === 1) params[key] = matches[0].param;
+    }
+    if (required.some((key) => !params[key]) && await hasStandardTransformLayout(component, controls)) {
+      const indexes = { position: 1, scale: 3, rotation: 7 };
+      for (const key of required) params[key] = controls[indexes[key]].param;
+    }
+    return { params, names: controls.map((control) => control.name) };
   }
 
   // Read a numeric Premiere property while accepting the value wrappers used by host proxies.
@@ -511,6 +539,7 @@
       current = nestedValue;
       depth += 1;
     }
+    if (current == null || typeof current === "boolean" || current === "") return null;
     const scalar = Number(current);
     return Number.isFinite(scalar) ? scalar : null;
   }
@@ -529,7 +558,7 @@
       const displayNames = await app.VideoFilterFactory.getDisplayNames();
       const catalogIndex = (displayNames || []).findIndex((name) => normalizeLabel(name) === "transform");
       if (catalogIndex >= 0 && matchNames[catalogIndex]) {
-        candidates.unshift(matchNames[catalogIndex]);
+        candidates.push(matchNames[catalogIndex]);
       }
     } catch (error) {
       // Known aliases below remain available if Premiere's catalog cannot be read.
@@ -537,7 +566,8 @@
     let lastError = null;
     for (const matchName of candidates.filter((value, index, list) => list.indexOf(value) === index)) {
       try {
-        return { component: await app.VideoFilterFactory.createComponent(matchName), matchName };
+        const component = await app.VideoFilterFactory.createComponent(matchName);
+        if (component) return { component, matchName };
       } catch (error) {
         lastError = error;
       }
@@ -552,11 +582,11 @@
       const matchNames = await app.VideoFilterFactory.getMatchNames();
       const displayNames = await app.VideoFilterFactory.getDisplayNames();
       const catalogIndex = (matchNames || []).findIndex((name, index) => {
-        const label = normalizeLabel(name) + normalizeLabel(displayNames && displayNames[index]);
-        return label.includes("cornerpin") || label.includes("epingledecoin");
+        const label = normalizeLabel(displayNames && displayNames[index]);
+        return candidates.includes(name) || ["cornerpin", "epingledecoin", "quatrecoins"].includes(label);
       });
       if (catalogIndex >= 0 && matchNames[catalogIndex]) {
-        candidates.unshift(matchNames[catalogIndex]);
+        candidates.push(matchNames[catalogIndex]);
       }
     } catch (error) {
       // The known match-name candidates below still allow hosts without a readable effect catalog.
@@ -564,7 +594,8 @@
     let lastError = null;
     for (const matchName of candidates.filter((value, index, list) => list.indexOf(value) === index)) {
       try {
-        return { component: await app.VideoFilterFactory.createComponent(matchName), matchName };
+        const component = await app.VideoFilterFactory.createComponent(matchName);
+        if (component) return { component, matchName };
       } catch (error) {
         lastError = error;
       }
@@ -872,79 +903,60 @@
     return [sequenceId, trackIndex, start.ticks, projectItemId].join(":");
   }
 
-  // Resolve the effect after insertion because factory components expose no parameters before attachment.
-  async function resolveInsertedTransform(chain, preferredIndex, matchName) {
-    const count = chain && typeof chain.getComponentCount === "function" ? chain.getComponentCount() : 0;
-    const indexes = [];
-    if (preferredIndex >= 0 && preferredIndex < count) {
-      indexes.push(preferredIndex);
-    }
+  // A preferred index alone can point to intrinsic Motion. Never animate an unrelated
+  // component or guess between multiple instances when Premiere moves the insertion.
+  async function resolveInsertedEffect(chain, preferredIndex, matchName, aliases) {
+    const count = chain.getComponentCount();
+    const matches = [];
     for (let index = 0; index < count; index += 1) {
-      if (!indexes.includes(index)) {
-        indexes.push(index);
-      }
-    }
-    for (const index of indexes) {
       const component = chain.getComponentAtIndex(index);
-      const componentMatchName = component && typeof component.getMatchName === "function" ? await component.getMatchName() : "";
-      const displayName = component && typeof component.getDisplayName === "function" ? await component.getDisplayName() : "";
-      const isPreferred = index === preferredIndex;
-      const isTransform = componentMatchName === matchName || normalizeLabel(displayName) === "transform";
-      if ((isPreferred || isTransform) && component && typeof component.getParamCount === "function" && component.getParamCount() > 0) {
-        return component;
-      }
+      const id = await readMethod(component, "getMatchName", "");
+      if (id ? id !== matchName : !aliases.includes(normalizeLabel(await readMethod(component, "getDisplayName", "")))) continue;
+      if (!component || typeof component.getParamCount !== "function" || !component.getParamCount()) continue;
+      if (index === preferredIndex) return component;
+      matches.push(component);
     }
-    return null;
+    return matches.length === 1 ? matches[0] : null;
   }
 
-  // Find the four-corner effect after attachment because VideoFilterFactory components expose no params beforehand.
-  async function resolveInsertedCornerPin(chain, preferredIndex, matchName) {
-    const count = chain && typeof chain.getComponentCount === "function" ? chain.getComponentCount() : 0;
-    const indexes = [];
-    if (preferredIndex >= 0 && preferredIndex < count) {
-      indexes.push(preferredIndex);
-    }
-    for (let index = 0; index < count; index += 1) {
-      if (!indexes.includes(index)) {
-        indexes.push(index);
-      }
-    }
-    for (const index of indexes) {
-      const component = chain.getComponentAtIndex(index);
-      const componentMatchName = component && typeof component.getMatchName === "function" ? await component.getMatchName() : "";
-      const displayName = component && typeof component.getDisplayName === "function" ? await component.getDisplayName() : "";
-      const label = normalizeLabel(componentMatchName) + normalizeLabel(displayName);
-      if ((index === preferredIndex || componentMatchName === matchName || label.includes("cornerpin") || label.includes("epingledecoin"))
-        && component && typeof component.getParamCount === "function" && component.getParamCount() > 0) {
-        return component;
-      }
-    }
-    return null;
+  function resolveInsertedTransform(chain, preferredIndex, matchName) {
+    return resolveInsertedEffect(chain, preferredIndex, matchName, ["transform", "transformation", "transformar", "transformieren", "trasformazione"]);
   }
 
-  // Match Corner Pin's four point controls in English or French while retaining the exposed labels for diagnostics.
-  function findCornerPinParams(component) {
-    const matches = { topLeft: null, topRight: null, bottomRight: null, bottomLeft: null };
-    const names = [];
-    const count = component && typeof component.getParamCount === "function" ? component.getParamCount() : 0;
-    const aliases = {
-      topLeft: ["upperleft", "topleft", "hautgauche", "coinsuperieurgauche"],
-      topRight: ["upperright", "topright", "hautdroit", "coinsuperieurdroit"],
-      bottomRight: ["lowerright", "bottomright", "basdroit", "coininferieurdroit"],
-      bottomLeft: ["lowerleft", "bottomleft", "basgauche", "coininferieurgauche"]
-    };
-    for (let index = 0; index < count; index += 1) {
-      const param = component.getParam(index);
-      const name = String(param && param.displayName ? param.displayName : "");
-      const normalized = normalizeLabel(name);
-      names.push(name || ("Param " + index));
-      Object.keys(aliases).forEach((key) => {
-        if (!matches[key] && aliases[key].some((alias) => normalized.includes(alias))) {
-          matches[key] = param;
-        }
-      });
+  function resolveInsertedCornerPin(chain, preferredIndex, matchName) {
+    return resolveInsertedEffect(chain, preferredIndex, matchName, ["cornerpin", "epingledecoin", "quatrecoins"]);
+  }
+
+  // A fresh Corner Pin starts as a rectangle. Sort its PointF values clockwise
+  // from top left, independent of language, units and the host's parameter order.
+  async function findCornerPinParams(component, time) {
+    const controls = listControls(component);
+    const names = controls.map((control) => control.name);
+    const corners = [];
+    const labels = [
+      ["upperleft", "topleft", "hautgauche", "coinsuperieurgauche", "superiorizquierdo", "superiorizquierda", "左上"],
+      ["upperright", "topright", "hautdroit", "coinsuperieurdroit", "superiorderecho", "superiorderecha", "右上"],
+      ["lowerright", "bottomright", "basdroit", "coininferieurdroit", "inferiorderecho", "inferiorderecha", "右下"],
+      ["lowerleft", "bottomleft", "basgauche", "coininferieurgauche", "inferiorizquierdo", "inferiorizquierda", "左下"]
+    ];
+    for (const { param, label } of controls) {
+      const point = readPointValue(await readMotionParamValue(param, time));
+      if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) corners.push({ param, point, label });
     }
-    return { params: [matches.topLeft, matches.topRight, matches.bottomRight, matches.bottomLeft], names };
+    if (corners.length === 4) {
+      // Explicit corner labels also work when a host returns non-rectangular defaults.
+      const named = labels.map((aliases) => corners.find(({ label }) => aliases.some((alias) => label.endsWith(alias))));
+      if (named.every(Boolean)) {
+        return { params: named.map(({ param }) => param), initialCorners: named.map(({ point }) => point) };
+      }
+      corners.sort((a, b) => a.point.y - b.point.y || a.point.x - b.point.x);
+      const [tl, tr, bl, br] = corners.map(({ point }) => point);
+      if (tl.x < tr.x && tl.y < bl.y && tl.y === tr.y && bl.y === br.y && tl.x === bl.x && tr.x === br.x) {
+        const ordered = [corners[0], corners[1], corners[3], corners[2]];
+        return { params: ordered.map(({ param }) => param), initialCorners: ordered.map(({ point }) => point) };
+      }
+    }
+    throw new Error("Les quatre coins de Corner Pin sont ambigus. Paramètres exposés : " + (names.join(", ") || "aucun"));
   }
 
   // Map one tracked sequence corner through the inverse target Motion transform expected by Corner Pin.
@@ -972,11 +984,11 @@
     if (!insertedComponent) {
       throw new Error("L’effet Transform a été ajouté mais son composant attaché reste introuvable.");
     }
-    const positionResult = findPositionParam(insertedComponent);
-    if (!positionResult.param) {
+    const positionResult = await findSurfaceMotionParams(insertedComponent, { scale: false, rotation: false });
+    if (!positionResult.params.position) {
       throw new Error("Le paramètre Position est introuvable. Paramètres exposés : " + (positionResult.names.join(", ") || "aucun"));
     }
-    const positionParam = positionResult.param;
+    const positionParam = positionResult.params.position;
     const inPoint = await item.getInPoint();
     const outPoint = await item.getOutPoint();
     const targetKeyframes = getKeyframesForTarget(inPoint, outPoint, keyframes, preserveSourceTime);
@@ -1039,25 +1051,10 @@
     if (!insertedComponent) {
       throw new Error("L’effet Corner Pin a été ajouté mais son composant attaché reste introuvable.");
     }
-    const parameterResult = findCornerPinParams(insertedComponent);
-    if (parameterResult.params.some((param) => !param)) {
-      throw new Error("Les quatre paramètres Corner Pin sont introuvables. Paramètres exposés : " + (parameterResult.names.join(", ") || "aucun"));
-    }
-    const params = parameterResult.params;
     const inPoint = await item.getInPoint();
     const outPoint = await item.getOutPoint();
     const targetKeyframes = getKeyframesForTarget(inPoint, outPoint, keyframes);
-    const initialCorners = [];
-    for (const param of params) {
-      let point = readPointValue(await param.getStartValue());
-      if (!point && typeof param.getValueAtTime === "function") {
-        point = readPointValue(await param.getValueAtTime(inPoint));
-      }
-      if (!point) {
-        throw new Error("Premiere n’a pas renvoyé une valeur Corner Pin compatible.");
-      }
-      initialCorners.push(point);
-    }
+    const { params, initialCorners } = await findCornerPinParams(insertedComponent, inPoint);
     const targetFrame = await getTargetMediaFrame(context, item);
     const timedSamples = [];
     for (const sample of targetKeyframes) {
@@ -1095,7 +1092,7 @@
     await waitForHostPaint();
     const updatedChain = await item.getComponentChain();
     const insertedComponent = await resolveInsertedTransform(updatedChain, preferredIndex, transform.matchName);
-    const parameterResult = findSurfaceMotionParams(insertedComponent);
+    const parameterResult = await findSurfaceMotionParams(insertedComponent, options);
     const params = parameterResult.params;
     // Transform exposes uniform scale as Scale Height; skip controls the user did not request.
     const applyScale = !options || options.scale !== false;

@@ -2,7 +2,7 @@
   "use strict";
 
   // Expose one version constant so the panel can display its installed build.
-  root.PMT_VERSION = "1.3.0";
+  root.PMT_VERSION = "1.3.1";
   // Set the version and message for each release; leave the message empty to skip the announcement.
   root.PMT_RELEASE_MESSAGE = {
     version: "1.3.0",

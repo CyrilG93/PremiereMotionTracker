@@ -85,7 +85,7 @@ If you set sequence In and Out points within the source clip, the keyframes are 
 2. Click **Reverse tracking**.
 3. Motion Tracker adds a Transform effect and Position keyframes to the captured source clip.
 
-No destination clip needs to be selected for Reverse tracking. Use Premiere Pro's **Edit > Undo** to remove the result.
+No destination clip needs to be selected for Reverse tracking.
 
 Reverse tracking is a 2D translation stabilisation. It does not compensate for rotation, zoom, perspective changes, or rolling-shutter distortion. As with any stabilisation, moving the image can reveal empty edges; adjust Scale or Position in Premiere if needed.
 
